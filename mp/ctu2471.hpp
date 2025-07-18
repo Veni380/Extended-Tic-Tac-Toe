@@ -17,7 +17,7 @@
 #include <random>
 #include <cstring>
 
-#include "Ai.h"
+#include "Ai.hpp"
 
 
 class CTU2471 : public Ai {
@@ -57,6 +57,7 @@ public:
         }
     }
     virtual int makeMove(char* field, char me, int dimension, int targetLength) override {
+        this->me = me;
         this->size = dimension;
         this->targetLength = targetLength;
         std::vector<char> board(field, field + dimension * dimension);
@@ -455,48 +456,5 @@ int CTU2471::makeMove(const std::vector<char>& board) {
     return best_move;
 }
 
-
-
-int Human::makeMove(const std::vector<char>&, char, int size, int) {
-    std::map<std::string, int> coordMap;
-    // Create coordinate mapping (a0, b1, etc.)
-    for (int y = 0; y < size; y++) {
-        for (int x = 0; x < size; x++) {
-            std::string coord = std::string(1, 'a' + y) + std::to_string(x);
-            coordMap[coord] = y * size + x;
-        }
-    }
-
-    std::string input;
-    while (true) {
-        std::cout << "Your turn (enter coordinate like a0, b1, etc.): ";
-        std::cin >> input;
-        for (char &c : input) c = ::tolower(c); // Convert to lowercase
-
-        if (coordMap.find(input) != coordMap.end()) {
-            int movePos = coordMap[input];
-            // Optionally reprompt user on illegal move; currently disabled. Human will be disqualified instead now.
-            /* if (board[movePos] == ' ') */ return movePos;
-            // std::cout << "That spot is already taken!\n";
-        } else {
-            std::cout << "Invalid input! Please enter a coordinate like a0, b1, etc.\n";
-        }
-    }
-}
-
-
-int Random::makeMove(const std::vector<char>& board, char, int, int) {
-    std::vector<int> availableMoves;
-    for (int i = 0; i < static_cast<int>(board.size()); i++) {
-        if (board[i] == ' ') {
-            availableMoves.push_back(i);
-        }
-    }
-    if (!availableMoves.empty()) {
-        int randomIndex = std::rand() % availableMoves.size();
-        return availableMoves[randomIndex];
-    }
-    return -1; // Shouldn't happen since game checks for full board first
-}
 
 #endif // CTU2471_H

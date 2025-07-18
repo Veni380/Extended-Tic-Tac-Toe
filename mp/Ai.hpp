@@ -1,3 +1,6 @@
+#ifndef AI_H
+#define AI_H
+
 class Ai
 {
 public:
@@ -33,4 +36,12 @@ public:
      * @return den index(!) wo ihr euer stück platzieren wollt
      */
     virtual int makeMove(char* field, char me, int dimension, int targetLength) = 0;
+
+    
+    virtual std::string GetClassName() const {
+        return typeid(*this).name();
+    }
 };
+
+
+#endif //AI_H
