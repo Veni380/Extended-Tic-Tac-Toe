@@ -8,9 +8,9 @@ AI_HEADER := Ai.hpp
 
 # Player variables
 PLAYER1_SRC := 
-PLAYER1_HEADER := cvc2355.hpp
+PLAYER1_HEADER := Di.hpp
 PLAYER2_SRC := 
-PLAYER2_HEADER := Di.hpp
+PLAYER2_HEADER := ctu2471.hpp
 
 # Output
 TARGET := ticktacknow

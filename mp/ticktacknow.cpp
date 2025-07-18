@@ -312,8 +312,8 @@ int main(int argc, char *argv[])
         int dimension = dimensionToWin[i][0];
         int target_length = dimensionToWin[i][1];
 
-        Ai* firstAi = new Ai_cvc2355();
-        Ai* secondAi = new Di(1, dimension);
+        Ai* firstAi = new Di();
+        Ai* secondAi = new CTU2471();
         // initilize p1
 
         // Hinrunde
