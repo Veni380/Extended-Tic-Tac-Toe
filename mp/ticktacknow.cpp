@@ -312,7 +312,7 @@ int main(int argc, char *argv[])
         int dimension = dimensionToWin[i][0];
         int target_length = dimensionToWin[i][1];
 
-        Ai* firstAi = new Di();
+        Ai* firstAi = new ChatGPT_smart();
         Ai* secondAi = new CTU2471();
         // initilize p1
 
