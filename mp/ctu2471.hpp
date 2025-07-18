@@ -20,60 +20,6 @@
 #include "Ai.h"
 
 
-
-bool checkLine(const std::vector<char>& board, int start, int step, char player, int winLength) {
-    int pos = start;
-    int totalSize = board.size();
-
-    for (int i = 0; i < winLength; i++) {
-        if (pos >= totalSize || board[pos] != player) {
-            return false;
-        }
-        pos += step;
-    }
-    return true;
-}
-
-char checkWinner(const std::vector<char>& board, int boardSize, int winLength) {
-    // Check horizontal, vertical and diagonal lines
-    const int directions[4] = {1, boardSize, boardSize + 1, boardSize - 1};
-    
-    for (int y = 0; y < boardSize; y++) {
-        for (int x = 0; x < boardSize; x++) {
-            int pos = y * boardSize + x;
-            if (board[pos] == ' ') continue;
-            
-            char player = board[pos];
-            
-            // Check all directions
-            for (int dir : directions) {
-                // Check if we have enough space in this direction
-                if (dir == 1 && x + winLength > boardSize) continue; // horizontal
-                if (dir == boardSize && y + winLength > boardSize) continue; // vertical
-                if (dir == boardSize + 1 && (x + winLength > boardSize || y + winLength > boardSize)) continue; // diagonal down
-                if (dir == boardSize - 1 && (x - winLength + 1 < 0 || y + winLength > boardSize)) continue; // diagonal up
-                
-                if (checkLine(board, pos, dir, player, winLength)) {
-                    return player;
-                }
-            }
-        }
-    }
-    
-    return ' '; // No winner yet
-}
-
-bool isBoardFull(const std::vector<char>& board) {
-    for (char cell : board) {
-        if (cell == ' ') {
-            return false;  // Found an empty space → board is not full
-        }
-    }
-    return true;  // No empty spaces → board is full
-}
-
-
-
 class CTU2471 : public Ai {
     char me, opponent;
     int size, targetLength;
@@ -110,20 +56,65 @@ public:
             }
         }
     }
-    virtual int makeMove(char* field, char me, int dimension, int targetLength) override;
+    virtual int makeMove(char* field, char me, int dimension, int targetLength) override {
+        this->size = dimension;
+        this->targetLength = targetLength;
+        std::vector<char> board(field, field + dimension * dimension);
+        return makeMove(board);
+    }
 };
 
 
-int CTU2471::makeMove(char* field, char me, int dimension, int targetLength) {
-    this->me = me;
-    this->size = size;
-    this->targetLength = targetLength;
+bool checkLine(const std::vector<char>& board, int start, int step, char player, int winLength, int boardSize) {
+    int pos = start;
+    int totalSize = board.size();
 
-    const std::vector<char> board = std::vector<char>(field, field + strlen(field));
-
-    makeMove(board); // Real makeMove() function
+    for (int i = 0; i < winLength; i++) {
+        if (pos >= totalSize || board[pos] != player) {
+            return false;
+        }
+        pos += step;
+    }
+    return true;
 }
 
+char checkWinner(const std::vector<char>& board, int boardSize, int winLength) {
+    // Check horizontal, vertical and diagonal lines
+    const int directions[4] = {1, boardSize, boardSize + 1, boardSize - 1};
+    
+    for (int y = 0; y < boardSize; y++) {
+        for (int x = 0; x < boardSize; x++) {
+            int pos = y * boardSize + x;
+            if (board[pos] == ' ') continue;
+            
+            char player = board[pos];
+            
+            // Check all directions
+            for (int dir : directions) {
+                // Check if we have enough space in this direction
+                if (dir == 1 && x + winLength > boardSize) continue; // horizontal
+                if (dir == boardSize && y + winLength > boardSize) continue; // vertical
+                if (dir == boardSize + 1 && (x + winLength > boardSize || y + winLength > boardSize)) continue; // diagonal down
+                if (dir == boardSize - 1 && (x - winLength + 1 < 0 || y + winLength > boardSize)) continue; // diagonal up
+                
+                if (checkLine(board, pos, dir, player, winLength, boardSize)) {
+                    return player;
+                }
+            }
+        }
+    }
+    
+    return ' '; // No winner yet
+}
+
+bool isBoardFull(const std::vector<char>& board) {
+    for (char cell : board) {
+        if (cell == ' ') {
+            return false;  // Found an empty space → board is not full
+        }
+    }
+    return true;  // No empty spaces → board is full
+}
 
 int CTU2471::search(std::vector<char>& board, uint64_t hash, int currentDepth, int maxDepth_total, char currentPlayer, int alpha, int beta) {
     int orig_alpha = alpha;
@@ -138,11 +129,9 @@ int CTU2471::search(std::vector<char>& board, uint64_t hash, int currentDepth, i
             int tt_flag = it->second.flag;
             if (tt_flag == 0) { // exact
                 return tt_score;
-            }
-            else if (tt_flag == 1) { // lowerbound
+            } else if (tt_flag == 1) { // lowerbound
                 alpha = std::max(alpha, tt_score);
-            }
-            else if (tt_flag == 2) { // upperbound
+            } else if (tt_flag == 2) { // upperbound
                 beta = std::min(beta, tt_score);
             }
             if (alpha >= beta) {
@@ -330,22 +319,12 @@ int CTU2471::makeMove(const std::vector<char>& board) {
     transposition_table.clear();
 
     // Set line_score based on size
-    long long base = 10LL;
-    if (size > 7) {
-        if (targetLength <= 4) base = 10LL;
-        else if (targetLength == 5) base = 4LL;
-        else if (targetLength == 6) base = 4LL;
-        else if (targetLength == 7) base = 3LL;
-        else base = 2LL;
-    }
+    long long base = (size <= 7) ? 10 : 4;
     line_score[0] = 0;
     line_score[1] = 1;
-    std::cout << line_score[0] << ", " << line_score[1];
     for (int i = 2; i < 11; ++i) {
         line_score[i] = line_score[i-1] * base;
-        std::cout << ", " << line_score[i];
     }
-    std::cout << std::endl;
 
     uint64_t initial_hash = 0;
     int len = size * size;
@@ -477,5 +456,47 @@ int CTU2471::makeMove(const std::vector<char>& board) {
 }
 
 
+
+int Human::makeMove(const std::vector<char>&, char, int size, int) {
+    std::map<std::string, int> coordMap;
+    // Create coordinate mapping (a0, b1, etc.)
+    for (int y = 0; y < size; y++) {
+        for (int x = 0; x < size; x++) {
+            std::string coord = std::string(1, 'a' + y) + std::to_string(x);
+            coordMap[coord] = y * size + x;
+        }
+    }
+
+    std::string input;
+    while (true) {
+        std::cout << "Your turn (enter coordinate like a0, b1, etc.): ";
+        std::cin >> input;
+        for (char &c : input) c = ::tolower(c); // Convert to lowercase
+
+        if (coordMap.find(input) != coordMap.end()) {
+            int movePos = coordMap[input];
+            // Optionally reprompt user on illegal move; currently disabled. Human will be disqualified instead now.
+            /* if (board[movePos] == ' ') */ return movePos;
+            // std::cout << "That spot is already taken!\n";
+        } else {
+            std::cout << "Invalid input! Please enter a coordinate like a0, b1, etc.\n";
+        }
+    }
+}
+
+
+int Random::makeMove(const std::vector<char>& board, char, int, int) {
+    std::vector<int> availableMoves;
+    for (int i = 0; i < static_cast<int>(board.size()); i++) {
+        if (board[i] == ' ') {
+            availableMoves.push_back(i);
+        }
+    }
+    if (!availableMoves.empty()) {
+        int randomIndex = std::rand() % availableMoves.size();
+        return availableMoves[randomIndex];
+    }
+    return -1; // Shouldn't happen since game checks for full board first
+}
 
 #endif // CTU2471_H
