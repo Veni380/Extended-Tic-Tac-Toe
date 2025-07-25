@@ -110,7 +110,7 @@ int main() {
     std::cout << std::endl;
 
     // Create players, you can change these to have different players
-    auto playerX = std::make_unique<MiniMax>();   // <Human> / <Random> / <MiniMax>(ms)
+    auto playerX = std::make_unique<Human>();   // <Human> / <Random> / <MiniMax>(ms)
     auto playerO = std::make_unique<MiniMax>(); // <Human> / <Random> / <MiniMax>(ms)
 
     ExtendedTicTacToe game(size, length, std::move(playerX), std::move(playerO));
