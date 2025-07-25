@@ -229,8 +229,7 @@ int MiniMax::makeMove(const std::vector<char>& board, char me, int size, int tar
         if (size > 7) {
         if (targetLength <= 4) base = 10LL;
         else if (targetLength == 5) base = 4LL;
-        else if (targetLength == 6) base = 4LL;
-        else if (targetLength == 7) base = 3LL;
+        else if (targetLength == 6) base = 3LL;
         else base = 2LL;
     }
     line_score[0] = 0;
