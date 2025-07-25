@@ -107,10 +107,11 @@ void ExtendedTicTacToe::play() {
 int main() {
     int size = enterIntInRange(3, 10, "board size");
     int length = enterIntInRange(3, size, "winning length");
+    std::cout << std::endl;
 
     // Create players, you can change these to have different players
-    auto playerX = std::make_unique<MiniMax>();
-    auto playerO = std::make_unique<MiniMax>();
+    auto playerX = std::make_unique<Human>();   // <Human> / <Random> / <MiniMax>(ms)
+    auto playerO = std::make_unique<MiniMax>(); // <Human> / <Random> / <MiniMax>(ms)
 
     ExtendedTicTacToe game(size, length, std::move(playerX), std::move(playerO));
     game.play();

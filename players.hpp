@@ -18,7 +18,7 @@ public:
 class MiniMax : public Player {
     char me, opponent;
     int size, targetLength;
-    const double TIME_LIMIT_US = 8800U; // μs: ADJUST AS NEEDED
+    unsigned TIME_LIMIT_US;
 
     struct TTEntry {
         uint64_t hash_key = 0;
@@ -40,7 +40,11 @@ class MiniMax : public Player {
     long long score_for(const std::vector<char>& board, char player);
 
 public:
-    MiniMax() {
+    MiniMax(double TIME_LIMIT_MS = 100) // default: 100 ms  = 100 000 μs
+    {
+        TIME_LIMIT_US = 1000 * TIME_LIMIT_MS;
+        std::cout << "time limit: " << TIME_LIMIT_MS << " ms" << std::endl;
+
         std::mt19937_64 rng(std::random_device{}());
         for (int i = 0; i < 100; ++i) {
             for (int j = 0; j < 2; ++j) {

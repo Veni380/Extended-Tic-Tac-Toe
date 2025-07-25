@@ -74,13 +74,14 @@ int MiniMax::search(std::vector<char>& board, uint64_t hash, int currentDepth, i
         char w = checkWinner(board, size, targetLength);
         int h = 0;
         if (w == currentPlayer) {
-            h = 100000; // Immediate win
-        } else {
+            h = 2000000000; // Immediate win
+        }
+        else {
             // Check if blocks opponent win
             board[m] = oppPlayer;
             w = checkWinner(board, size, targetLength);
             if (w == oppPlayer) {
-                h = 50000; // Block
+                h = 400000000; // Block
             } else {
                 h = evaluate(board); // Fallback to eval
             }
@@ -224,8 +225,8 @@ int MiniMax::makeMove(const std::vector<char>& board, char me, int size, int tar
     transposition_table.clear();
 
     // Set line_score based on size
-    long long base = 10LL;
-    if (size > 7) {
+    long long base = 10LL; // 10 is pretty much max accuracy but risky when compute is limited
+        if (size > 7) {
         if (targetLength <= 4) base = 10LL;
         else if (targetLength == 5) base = 4LL;
         else if (targetLength == 6) base = 4LL;
@@ -234,12 +235,9 @@ int MiniMax::makeMove(const std::vector<char>& board, char me, int size, int tar
     }
     line_score[0] = 0;
     line_score[1] = 1;
-    std::cout << line_score[0] << ", " << line_score[1];
     for (int i = 2; i < 11; ++i) {
         line_score[i] = line_score[i-1] * base;
-        std::cout << ", " << line_score[i];
     }
-    std::cout << std::endl;
 
     uint64_t initial_hash = 0;
     int len = size * size;
@@ -274,7 +272,7 @@ int MiniMax::makeMove(const std::vector<char>& board, char me, int size, int tar
     });
 
     auto start_time = std::chrono::steady_clock::now();
-    double multiplier = 3.0; // Initial conservative EBF guess
+    double multiplier = size > 4 ? (size > 6 ? 5.0 : 4.0) : 3.0; // Initial conservative EBF guess
     double prev_time_for_depth = 0.0;
     unsigned previous_elapsed = 0U;
 
@@ -338,6 +336,8 @@ int MiniMax::makeMove(const std::vector<char>& board, char me, int size, int tar
         previous_elapsed = elapsed;
 
         if (elapsed >= TIME_LIMIT_US) {
+            std::cout << elapsed << " μs" << std::endl;
+            std::cout << "depth reached: " << depth << std::endl;
             break;
         }
 
@@ -348,17 +348,21 @@ int MiniMax::makeMove(const std::vector<char>& board, char me, int size, int tar
             double observed_ratio = d_time_this / d_prev_time;
             if (observed_ratio < 1.0) observed_ratio = 1.0; // Avoid underest
             multiplier = (multiplier + observed_ratio) / 2.0; // Smooth average
-            if (multiplier > 5.0) multiplier = 5.0; // Cap for safety
+            if (multiplier > 8.0) multiplier = 8.0; // Cap for safety
             if (multiplier < 1.5) multiplier = 1.5; // Min to push computation
         }
         prev_time_for_depth = time_for_this_depth;
 
         unsigned estimated_next = static_cast<unsigned>(d_time_this * multiplier);
         if (elapsed + estimated_next >= TIME_LIMIT_US) {
+            std::cout << elapsed << " μs" << std::endl;
+            std::cout << "depth reached: " << depth << std::endl;
             break;
         }
 
         if (depth >= empty) {
+            std::cout << elapsed << " μs" << std::endl;
+            std::cout << "depth reached: " << depth << " (maximum)" << std::endl;
             break; // Max possible
         }
     }
